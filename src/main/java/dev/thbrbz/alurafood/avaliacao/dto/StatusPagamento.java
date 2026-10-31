@@ -1,4 +1,4 @@
-package br.com.alurafood.avaliacao.avaliacao.dto;
+package dev.thbrbz.alurafood.avaliacao.dto;
 
 public enum StatusPagamento {
     CRIADO,

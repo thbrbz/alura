@@ -1,4 +1,4 @@
-package br.com.alurafood.avaliacao.avaliacao.amqp;
+package dev.thbrbz.alurafood.avaliacao.amqp;
 
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;

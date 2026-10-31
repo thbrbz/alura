@@ -1,4 +1,4 @@
-package br.com.alurafood.avaliacao.avaliacao.amqp;
+package dev.thbrbz.alurafood.avaliacao.amqp;
 
 import br.com.alurafood.avaliacao.avaliacao.dto.PagamentoDto;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -9,12 +9,15 @@ import org.springframework.stereotype.Component;
 public class AvaliacaoListener {
     @RabbitListener(queues = "pagamentos.detalhes-avaliacao")
     public void recebeMensagem(@Payload PagamentoDto pagamento) {
+        if (pagamento.getNumero().equals("0000"))
+            throw new RuntimeException("não consegui processar a mensagem" + pagamento.getId());
+
         String mensagem = """
-                Necessário criar registro de avaliação para o pedido: %s 
+                Necessário criar registro de avaliação para o pedido: %s
                 Id do pagamento: %s
                 Nome do cliente: %s
                 Valor R$: %s
-                Status: %s 
+                Status: %s
                 """.formatted(pagamento.getPedidoId(),
                 pagamento.getId(),
                 pagamento.getNome(),
