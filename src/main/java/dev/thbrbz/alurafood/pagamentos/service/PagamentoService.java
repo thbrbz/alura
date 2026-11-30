@@ -34,7 +34,10 @@ public class PagamentoService {
         Pagamento pagamento = repository.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
 
-        return modelMapper.map(pagamento, PagamentoDto.class);
+        PagamentoDto dto = modelMapper.map(pagamento, PagamentoDto.class);
+        dto.setItens(pedido.obterItensDoPedido(pagamento.getPedidoId()).getItens());
+
+        return dto;
     }
 
     public PagamentoDto criarPagamento(PagamentoDto dto) {
