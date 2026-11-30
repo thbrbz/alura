@@ -10,4 +10,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 public interface PedidoClient {
     @RequestMapping(method = RequestMethod.PUT, value = "/pedidos/{id}/pago")
     void atualizaPagamento(@PathVariable Long id);
+
+    @RequestMapping(method = RequestMethod.GET, value = "/pedidos/{id}")
+    Pedido obterItensDoPedido(@PathVariable Long id);
 }
