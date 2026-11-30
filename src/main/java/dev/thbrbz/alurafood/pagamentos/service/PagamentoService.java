@@ -1,5 +1,6 @@
 package dev.thbrbz.alurafood.pagamentos.service;
 
+import dev.thbrbz.alurafood.pagamentos.http.PedidoClient;
 import jakarta.persistence.EntityNotFoundException;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,8 @@ import dev.thbrbz.alurafood.pagamentos.model.Pagamento;
 import dev.thbrbz.alurafood.pagamentos.model.Status;
 import dev.thbrbz.alurafood.pagamentos.repository.PagamentoRepository;
 
+import java.util.Optional;
+
 public class PagamentoService {
 
     @Autowired
@@ -17,6 +20,9 @@ public class PagamentoService {
 
     @Autowired
     private ModelMapper modelMapper;
+
+    @Autowired
+    private PedidoClient pedido;
 
     public Page<PagamentoDto> obterTodos(Pageable paginacao) {
         return repository
@@ -47,7 +53,28 @@ public class PagamentoService {
         return modelMapper.map(pagamento, PagamentoDto.class);
     }
 
+    public void confirmarPagamento(Long id){
+        Optional<Pagamento> pagamento = repository.findById(id);
+
+        if (!pagamento.isPresent())
+            throw new EntityNotFoundException();
+
+        pagamento.get().setStatus(Status.CONFIRMADO);
+        repository.save(pagamento.get());
+        pedido.atualizaPagamento(pagamento.get().getPedidoId());
+    }
+
     public void excluirPagamento(Long id) {
         repository.deleteById(id);
+    }
+
+    public void alteraStatus(Long id) {
+        Optional<Pagamento> pagamento = repository.findById(id);
+
+        if (!pagamento.isPresent())
+            throw new EntityNotFoundException();
+
+        pagamento.get().setStatus(Status.CONFIRMADO_SEM_INTEGRACAO);
+        repository.save(pagamento.get());
     }
 }
