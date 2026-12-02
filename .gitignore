@@ -1,3 +1,5 @@
+.classpath.txt
+target
 HELP.md
 target/
 !.mvn/wrapper/maven-wrapper.jar
@@ -15,10 +17,15 @@ target/
 
 ### IntelliJ IDEA ###
 .idea
+.settings
+.vscode
 *.iws
 *.iml
 *.ipr
 
+# CDK asset staging directory
+.cdk.staging
+cdk.out
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
