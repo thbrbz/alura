@@ -2,7 +2,7 @@ package com.myorg;
 
 import software.amazon.awscdk.App;
 
-public class AwsInfraApp {
+public class AluraAwsInfraApp {
     public static void main(final String[] args) {
         App app = new App();
 
@@ -11,8 +11,12 @@ public class AwsInfraApp {
         AluraClusterStack clusterStack = new AluraClusterStack(app, "Cluster", vpcStack.getVpc());
         clusterStack.addStackDependency(vpcStack);
 
+        AluraRdsStack rdsStack = new AluraRdsStack(app, "Rds", vpcStack.getVpc());
+        rdsStack.addStackDependency(vpcStack);
+
         AluraServiceStack serviceStack = new AluraServiceStack(app, "Service", clusterStack.getCluster());
         serviceStack.addStackDependency(clusterStack);
+        serviceStack.addStackDependency(rdsStack);
 
         app.synth();
     }

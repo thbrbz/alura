@@ -1,5 +1,6 @@
 package com.myorg;
 
+import software.amazon.awscdk.Fn;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
 import software.amazon.awscdk.services.ecs.Cluster;
@@ -7,6 +8,9 @@ import software.amazon.awscdk.services.ecs.ContainerImage;
 import software.amazon.awscdk.services.ecs.patterns.ApplicationLoadBalancedFargateService;
 import software.amazon.awscdk.services.ecs.patterns.ApplicationLoadBalancedTaskImageOptions;
 import software.constructs.Construct;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class AluraServiceStack extends Stack {
     public AluraServiceStack(final Construct scope, final String id, final Cluster cluster) {
@@ -16,6 +20,12 @@ public class AluraServiceStack extends Stack {
     public AluraServiceStack(final Construct scope, final String id, final StackProps props, final Cluster cluster) {
         super(scope, id, props);
 
+        Map<String, String> autenticacao = new HashMap<>();
+
+        autenticacao.put("SPRING_DATASOURCE_URL", "jdbc:mysql://" + Fn.importValue("pedidos-db-endpoint") + ":3306/alurafood-pedidos?createDatabaseIfNotExist=true");
+        autenticacao.put("SPRING_DATASOURCE_USERNAME", "admin");
+        autenticacao.put("SPRING_DATASOURCE_PASSWORD", Fn.importValue("pedidos-db-senha"));
+
         ApplicationLoadBalancedFargateService.Builder.create(this, "AluraService")
                 .serviceName("Alura-Service-Ola")
                 .cluster(cluster)           // Required
@@ -24,9 +34,10 @@ public class AluraServiceStack extends Stack {
                 .listenerPort(8080)
                 .taskImageOptions(
                         ApplicationLoadBalancedTaskImageOptions.builder()
-                                .image(ContainerImage.fromRegistry("amazon/amazon-ecs-sample"))
+                                .image(ContainerImage.fromRegistry("thbrbz/pedidos"))
                                 .containerPort(8080)
-                                .containerName("app_ola")
+                                .containerName("pedidos")
+                                .environment(autenticacao)
                                 .build())
                 .memoryLimitMiB(1024)       // Default is 512
                 .publicLoadBalancer(true)   // Default is false
